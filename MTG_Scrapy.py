@@ -7,8 +7,6 @@ SOURCES = {
     "tappedout": "https://tappedout.net/mtg-decks/list-of-commander-precons/"
 }
 
-MAX_RETRIES = 5
-
 
 def get_bs(link):
     req = Request(link, headers={'User-Agent': 'Mozilla/5.0'})
@@ -68,7 +66,7 @@ def scrape_tappedout_deck(deck_name, deck_set, deck_url):
     return decklist
 
 
-def scrape_precon_decks_tappedout(wait_min: int = 3, wait_max: int = 10):
+def scrape_precon_decks_tappedout(wait_min: int = 3, wait_max: int = 10, max_retries: int = 5):
     if not Path("precons_links.json").exists():
         json_decks = scrape_precon_links_tappedout(SOURCES["tappedout"])
     else:
@@ -86,7 +84,7 @@ def scrape_precon_decks_tappedout(wait_min: int = 3, wait_max: int = 10):
                 print(f"{deck_name} already scraped, skipping...")
                 continue
 
-            for attempt in range(MAX_RETRIES):
+            for attempt in range(max_retries):
                 try:
                     scrape_tappedout_deck(deck_name, code, deck_url)
                     wait = random.randint(wait_min, wait_max)
