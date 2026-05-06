@@ -1,7 +1,7 @@
 import json
 import pytest
 from unittest.mock import patch
-from menu import do_list_sets, do_list_decks, do_show_deck, do_scrape
+from menu import do_list_sets, do_list_decks, do_show_deck, do_scrape, run_menu
 
 
 def test_do_list_sets(tmp_path, monkeypatch, capsys):
@@ -94,3 +94,22 @@ def test_do_scrape_defaults(monkeypatch):
     with patch("menu.scrape_precon_decks_tappedout") as mock:
         do_scrape()
         mock.assert_called_once_with(wait_min=3, wait_max=10, max_retries=5)
+
+
+def test_run_menu_sair():
+    with patch("menu.questionary") as mock_q:
+        mock_q.select.return_value.ask.return_value = "Sair"
+        run_menu()
+        mock_q.select.assert_called_once()
+
+
+def test_run_menu_listar_sets(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    data = {"Commander decks (2011):": {"code": "CMD", "Mirror Mastery (CMD)": "https://..."}}
+    (tmp_path / "precons_links.json").write_text(json.dumps(data))
+    responses = iter(["Listar sets", "Sair"])
+    with patch("menu.questionary") as mock_q:
+        mock_q.select.return_value.ask.side_effect = responses
+        run_menu()
+    captured = capsys.readouterr()
+    assert "[CMD] Commander decks (2011):" in captured.out
