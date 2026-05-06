@@ -2,6 +2,7 @@ import typer
 import json
 from pathlib import Path
 from MTG_Scrapy import scrape_precon_decks_tappedout
+from menu import run_menu
 
 app = typer.Typer()
 list_app = typer.Typer()
@@ -53,6 +54,11 @@ def show(deck_name: str = typer.Argument(..., help="Nome do deck (ex: 'Mirror Ma
         typer.echo(f"Deck '{deck_name}' not found. Run 'scrape' first.")
         raise typer.Exit(1)
     typer.echo(deck_path.read_text())
+
+
+@app.command()
+def menu():
+    run_menu()
 
 
 if __name__ == "__main__":

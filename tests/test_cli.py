@@ -102,3 +102,10 @@ def test_show_deck_not_found(tmp_path, monkeypatch):
     result = runner.invoke(app, ["show", "Deck Inexistente (CMD)"])
     assert result.exit_code == 1
     assert "not found" in result.output
+
+
+def test_menu_command():
+    with patch("cli.run_menu") as mock_menu:
+        result = runner.invoke(app, ["menu"])
+        mock_menu.assert_called_once()
+        assert result.exit_code == 0
