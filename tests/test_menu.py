@@ -133,7 +133,7 @@ def test_run_menu_rescrape_set(tmp_path, monkeypatch):
     with patch("menu.questionary") as mock_q, \
          patch("menu.scrape_precon_decks_tappedout") as mock_scrape:
         mock_q.select.return_value.ask.side_effect = responses_select
-        mock_q.text.return_value.ask.return_value = "CMD"
+        mock_q.text.return_value.ask.side_effect = ["CMD"]
         run_menu()
     mock_scrape.assert_called_once_with(set_filter="CMD")
 
@@ -144,6 +144,26 @@ def test_run_menu_rescrape_deck(tmp_path, monkeypatch):
     with patch("menu.questionary") as mock_q, \
          patch("menu.scrape_precon_decks_tappedout") as mock_scrape:
         mock_q.select.return_value.ask.side_effect = responses_select
-        mock_q.text.return_value.ask.return_value = "Mirror Mastery (CMD)"
+        mock_q.text.return_value.ask.side_effect = ["Mirror Mastery (CMD)"]
         run_menu()
     mock_scrape.assert_called_once_with(deck_filter="Mirror Mastery (CMD)")
+
+
+def test_run_menu_rescrape_set_cancelled(monkeypatch):
+    responses_select = iter(["Re-scrapar set", "Sair"])
+    with patch("menu.questionary") as mock_q, \
+         patch("menu.scrape_precon_decks_tappedout") as mock_scrape:
+        mock_q.select.return_value.ask.side_effect = responses_select
+        mock_q.text.return_value.ask.return_value = None
+        run_menu()
+    mock_scrape.assert_not_called()
+
+
+def test_run_menu_rescrape_deck_cancelled(monkeypatch):
+    responses_select = iter(["Re-scrapar deck", "Sair"])
+    with patch("menu.questionary") as mock_q, \
+         patch("menu.scrape_precon_decks_tappedout") as mock_scrape:
+        mock_q.select.return_value.ask.side_effect = responses_select
+        mock_q.text.return_value.ask.return_value = None
+        run_menu()
+    mock_scrape.assert_not_called()
