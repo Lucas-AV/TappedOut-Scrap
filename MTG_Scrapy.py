@@ -66,21 +66,33 @@ def scrape_tappedout_deck(deck_name, deck_set, deck_url):
     return decklist
 
 
-def scrape_precon_decks_tappedout(wait_min: int = 3, wait_max: int = 10, max_retries: int = 5):
+def scrape_precon_decks_tappedout(
+    wait_min: int = 3,
+    wait_max: int = 10,
+    max_retries: int = 5,
+    set_filter: str = "",
+    deck_filter: str = "",
+):
     if not Path("precons_links.json").exists():
         json_decks = scrape_precon_links_tappedout(SOURCES["tappedout"])
     else:
         with open("precons_links.json", "r") as f:
             json_decks = json.load(f)
 
+    is_filtered = bool(set_filter or deck_filter)
+
     for deck_set in json_decks:
         code = json_decks[deck_set]["code"]
+        if set_filter and code != set_filter:
+            continue
         for deck_name in (json_decks[deck_set].keys() - {"code"}):
+            if deck_filter and deck_name != deck_filter:
+                continue
             print(f"Scraping {deck_name}...")
             deck_url = json_decks[deck_set][deck_name]
 
             deck_path = Path("Decks", code, deck_name + ".txt")
-            if deck_path.exists() and deck_path.stat().st_size > 0:
+            if not is_filtered and deck_path.exists() and deck_path.stat().st_size > 0:
                 print(f"{deck_name} already scraped, skipping...")
                 continue
 
