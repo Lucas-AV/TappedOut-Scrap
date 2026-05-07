@@ -1,7 +1,7 @@
 import json
 import pytest
 from unittest.mock import patch
-from menu import do_list_sets, do_list_decks, do_show_deck, do_scrape, run_menu
+from menu import do_list_sets, do_list_decks, do_show_deck, do_scrape, run_menu, do_rescrape_set, do_rescrape_deck
 
 
 def test_do_list_sets(tmp_path, monkeypatch, capsys):
@@ -113,3 +113,37 @@ def test_run_menu_listar_sets(tmp_path, monkeypatch, capsys):
         run_menu()
     captured = capsys.readouterr()
     assert "[CMD] Commander decks (2011):" in captured.out
+
+
+def test_do_rescrape_set():
+    with patch("menu.scrape_precon_decks_tappedout") as mock:
+        do_rescrape_set("CMD")
+        mock.assert_called_once_with(set_filter="CMD")
+
+
+def test_do_rescrape_deck():
+    with patch("menu.scrape_precon_decks_tappedout") as mock:
+        do_rescrape_deck("Mirror Mastery (CMD)")
+        mock.assert_called_once_with(deck_filter="Mirror Mastery (CMD)")
+
+
+def test_run_menu_rescrape_set(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    responses_select = iter(["Re-scrapar set", "Sair"])
+    with patch("menu.questionary") as mock_q, \
+         patch("menu.scrape_precon_decks_tappedout") as mock_scrape:
+        mock_q.select.return_value.ask.side_effect = responses_select
+        mock_q.text.return_value.ask.return_value = "CMD"
+        run_menu()
+    mock_scrape.assert_called_once_with(set_filter="CMD")
+
+
+def test_run_menu_rescrape_deck(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    responses_select = iter(["Re-scrapar deck", "Sair"])
+    with patch("menu.questionary") as mock_q, \
+         patch("menu.scrape_precon_decks_tappedout") as mock_scrape:
+        mock_q.select.return_value.ask.side_effect = responses_select
+        mock_q.text.return_value.ask.return_value = "Mirror Mastery (CMD)"
+        run_menu()
+    mock_scrape.assert_called_once_with(deck_filter="Mirror Mastery (CMD)")
