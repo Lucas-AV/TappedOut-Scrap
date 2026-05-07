@@ -85,7 +85,7 @@ def scrape_precon_decks_tappedout(
         code = json_decks[deck_set]["code"]
         if set_filter and code != set_filter:
             continue
-        for deck_name in (json_decks[deck_set].keys() - {"code"}):
+        for deck_name in [k for k in json_decks[deck_set] if k != "code"]:
             if deck_filter and deck_name != deck_filter:
                 continue
             print(f"Scraping {deck_name}...")
