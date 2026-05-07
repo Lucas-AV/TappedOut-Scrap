@@ -14,8 +14,10 @@ def scrape(
     wait_min: int = typer.Option(3, "--wait-min", help="Tempo mínimo de espera entre requests (segundos)"),
     wait_max: int = typer.Option(10, "--wait-max", help="Tempo máximo de espera entre requests (segundos)"),
     retries: int = typer.Option(5, "--retries", help="Número máximo de tentativas por deck"),
+    set_code: str = typer.Option("", "--set", help="Re-scrapar apenas este set (ex: CMD)"),
+    deck_name: str = typer.Option("", "--deck", help="Re-scrapar apenas este deck (ex: 'Mirror Mastery (CMD)')"),
 ):
-    scrape_precon_decks_tappedout(wait_min=wait_min, wait_max=wait_max, max_retries=retries)
+    scrape_precon_decks_tappedout(wait_min=wait_min, wait_max=wait_max, max_retries=retries, set_filter=set_code, deck_filter=deck_name)
 
 
 @list_app.command("sets")

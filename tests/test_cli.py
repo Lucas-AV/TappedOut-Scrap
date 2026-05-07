@@ -9,14 +9,14 @@ runner = CliRunner()
 def test_scrape_default_params():
     with patch("cli.scrape_precon_decks_tappedout") as mock:
         result = runner.invoke(app, ["scrape"])
-        mock.assert_called_once_with(wait_min=3, wait_max=10, max_retries=5)
+        mock.assert_called_once_with(wait_min=3, wait_max=10, max_retries=5, set_filter="", deck_filter="")
         assert result.exit_code == 0
 
 
 def test_scrape_custom_params():
     with patch("cli.scrape_precon_decks_tappedout") as mock:
         result = runner.invoke(app, ["scrape", "--wait-min", "5", "--wait-max", "15", "--retries", "3"])
-        mock.assert_called_once_with(wait_min=5, wait_max=15, max_retries=3)
+        mock.assert_called_once_with(wait_min=5, wait_max=15, max_retries=3, set_filter="", deck_filter="")
         assert result.exit_code == 0
 
 
@@ -108,4 +108,25 @@ def test_menu_command():
     with patch("cli.run_menu") as mock_menu:
         result = runner.invoke(app, ["menu"])
         mock_menu.assert_called_once()
+        assert result.exit_code == 0
+
+
+def test_scrape_with_set_filter():
+    with patch("cli.scrape_precon_decks_tappedout") as mock:
+        result = runner.invoke(app, ["scrape", "--set", "CMD"])
+        mock.assert_called_once_with(wait_min=3, wait_max=10, max_retries=5, set_filter="CMD", deck_filter="")
+        assert result.exit_code == 0
+
+
+def test_scrape_with_deck_filter():
+    with patch("cli.scrape_precon_decks_tappedout") as mock:
+        result = runner.invoke(app, ["scrape", "--deck", "Mirror Mastery (CMD)"])
+        mock.assert_called_once_with(wait_min=3, wait_max=10, max_retries=5, set_filter="", deck_filter="Mirror Mastery (CMD)")
+        assert result.exit_code == 0
+
+
+def test_scrape_with_both_filters():
+    with patch("cli.scrape_precon_decks_tappedout") as mock:
+        result = runner.invoke(app, ["scrape", "--set", "CMD", "--deck", "Mirror Mastery (CMD)"])
+        mock.assert_called_once_with(wait_min=3, wait_max=10, max_retries=5, set_filter="CMD", deck_filter="Mirror Mastery (CMD)")
         assert result.exit_code == 0
